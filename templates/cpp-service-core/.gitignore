@@ -1,0 +1,56 @@
+# Build directories
+build/
+*.build/
+*.cmake/
+
+# Compiled files
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# CMake files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakePresets.json
+!CMakeLists.txt
+
+# Compile commands (for tooling)
+compile_commands.json
+
+# Test coverage
+*.gcov
+*.gcda
+*.gcno
+coverage/
+
+# Logs
+*.log
+service.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Installation directories
+_install/
+dist/

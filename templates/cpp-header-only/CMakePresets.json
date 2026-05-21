@@ -1,0 +1,107 @@
+{
+  "version": 8,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 16,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "debug",
+      "displayName": "Debug",
+      "description": "Debug build with symbols and assertions",
+      "binaryDir": "${sourceDir}/build/debug",
+      "inherits": ["env"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER_LAUNCHER": "ccache",
+        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "description": "Release build with optimizations",
+      "binaryDir": "${sourceDir}/build/release",
+      "inherits": ["env"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON",
+        "CMAKE_C_COMPILER_LAUNCHER": "ccache",
+        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache"
+      }
+    },
+    {
+      "name": "clang-tidy",
+      "displayName": "Clang-Tidy",
+      "description": "Debug build with clang-tidy static analysis",
+      "binaryDir": "${sourceDir}/build/clang-tidy",
+      "inherits": ["debug"],
+      "environment": {
+        "CXXFLAGS": "-Werror"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_CLANG_TIDY": "clang-tidy;--format-style=google;--checks=-*,performance*,readability*,modernize*"
+      }
+    },
+    {
+      "name": "env",
+      "hidden": true,
+      "environment": {
+        "CC": "gcc",
+        "CXX": "g++",
+        "LANG": "en_US.UTF-8",
+        "LC_ALL": "en_US.UTF-8"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_STANDARD": "20",
+        "CMAKE_CXX_STANDARD_REQUIRED": "ON",
+        "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "description": "Debug build"
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "description": "Release build"
+    },
+    {
+      "name": "clang-tidy",
+      "configurePreset": "clang-tidy",
+      "description": "Clang-tidy build"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "inherit": ["test-env"],
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "inherit": ["test-env"],
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "test-env",
+      "hidden": true,
+      "environment": {
+        "GTEST_COLOR": "1",
+        "CTEST_OUTPUT_ON_FAILURE": "1"
+      }
+    }
+  ]
+}

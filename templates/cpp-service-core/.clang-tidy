@@ -1,0 +1,28 @@
+# Builtins
+'-*',
+
+# Performance
+'performance-*',
+
+# Readability
+'readability-*',
+
+# Modernize
+'modernize-*',
+
+# Bugprone
+'bugprone-*',
+
+# CERT C++ (some rules may not apply)
+'cert-*',
+
+# C++ Core Guidelines
+'misc-*',
+
+# Disable some overly strict or pedantic checks
+'-readability-magic-numbers',
+'-modernize-use-trailing-return-type',
+'-cppcoreguidelines-avoid-magic-numbers',
+'-cppcoreguidelines-pro-bounds-pointer-arithmetic',
+'-cppcoreguidelines-pro-type-vararg',
+'-readability-else-after-return',

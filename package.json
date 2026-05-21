@@ -1,0 +1,67 @@
+{
+  "name": "cforge-kit",
+  "version": "0.1.0",
+  "description": "CForge Kit: MCP server, CLI, and templates for C/C++ project scaffolding with built-in safety and quality checks",
+  "keywords": [
+    "c",
+    "c++",
+    "cpp",
+    "cmake",
+    "mcp",
+    "modelcontextprotocol",
+    "scaffold",
+    "template",
+    "cli",
+    "static-analysis",
+    "clang-tidy",
+    "cppcheck"
+  ],
+  "author": "CForge Kit Team",
+  "license": "MIT",
+  "homepage": "https://github.com/cforge-kit/cforge-kit",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cforge-kit/cforge-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cforge-kit/cforge-kit/issues"
+  },
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "cfk": "./dist/cli/index.js"
+  },
+  "files": [
+    "dist/",
+    "templates/",
+    "rules/",
+    "docs/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src",
+    "cfk": "node ./dist/cli/index.js",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "commander": "^11.1.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

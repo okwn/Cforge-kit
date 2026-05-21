@@ -1,0 +1,55 @@
+# IWYU Mapping File Example
+# For common libraries and STL types
+
+[
+  # Standard Library Mappings
+  { include: ['<vector>'], symbol: ['vector'] },
+  { include: ['<string>'], symbol: ['string', 'std::string'] },
+  { include: ['<map>'], symbol: ['map', 'std::map'] },
+  { include: ['<unordered_map>'], symbol: ['unordered_map', 'std::unordered_map'] },
+  { include: ['<memory>'], symbol: ['unique_ptr', 'shared_ptr', 'weak_ptr', 'make_unique', 'make_shared'] },
+  { include: ['<functional>'], symbol: ['function', 'bind', 'placeholders'] },
+  { include: ['<optional>'], symbol: ['optional', 'std::optional'] },
+  { include: ['<variant>'], symbol: ['variant', 'std::variant'] },
+  { include: ['<array>'], symbol: ['array', 'std::array'] },
+  { include: ['<list>'], symbol: ['list', 'std::list'] },
+  { include: ['<deque>'], symbol: ['deque', 'std::deque'] },
+  { include: ['<set>'], symbol: ['set', 'std::set'] },
+  { include: ['<unordered_set>'], symbol: ['unordered_set', 'std::unordered_set'] },
+  { include: ['<utility>'], symbol: ['pair', 'std::pair', 'move', 'forward', 'swap'] },
+  { include: ['<algorithm>'], symbol: ['min', 'max', 'sort', 'find', 'transform'] },
+  { include: ['<iostream>'], symbol: ['cout', 'cin', 'cerr', 'endl'] },
+  { include: ['<sstream>'], symbol: ['stringstream', 'ostringstream', 'istringstream'] },
+  { include: ['<fstream>'], symbol: ['ifstream', 'ofstream', 'fstream'] },
+  { include: ['<exception>'], symbol: ['exception', 'std::exception', 'runtime_error'] },
+  { include: ['<stdexcept>'], symbol: ['runtime_error', 'invalid_argument', 'out_of_range'] },
+  { include: ['<cstdint>'], symbol: ['uint8_t', 'uint16_t', 'uint32_t', 'uint64_t', 'int8_t', 'int16_t', 'int32_t', 'int64_t'] },
+  { include: ['<cstddef>'], symbol: ['size_t', 'ptrdiff_t', 'nullptr_t'] },
+  { include: ['<type_traits>'], symbol: ['enable_if', 'conditional', 'is_same', 'remove_const'] },
+  { include: ['<limits>'], symbol: ['numeric_limits'] },
+  { include: ['<initializer_list>'], symbol: ['initializer_list'] },
+
+  # C Library Mappings (C++ projects)
+  { include: ['<cstdlib>'], symbol: ['malloc', 'free', 'calloc', 'realloc', 'atoi', 'atof'] },
+  { include: ['<cstring>'], symbol: ['memcpy', 'memset', 'memcmp', 'strlen', 'strcpy', 'strncpy', 'strcat', 'strncat'] },
+  { include: ['<cstdio>'], symbol: ['printf', 'scanf', 'fprintf', 'fscanf', 'sprintf', 'sscanf'] },
+  { include: ['<cerrno>'], symbol: ['errno', 'EINVAL', 'ENOENT', 'ERANGE'] },
+
+  # Boost (if used in project)
+  { include: ['<boost/optional.hpp>'], symbol: ['boost::optional'], privately_owns: ['<utility>'] },
+  { include: ['<boost/variant.hpp>'], symbol: ['boost::variant'], privately_owns: ['<utility>'] },
+  { include: ['<boost/unique_ptr.hpp>'], symbol: ['boost::movelib::unique_ptr'], privately_owns: ['<utility>'] },
+
+  # Custom Library Mappings
+  # Replace these with your actual library headers
+  { include: ['mylib/config.h'], symbol: ['MyLibConfig', 'MYLIB_VERSION'] },
+  { include: ['mylib/result.h'], symbol: ['Result', 'Ok', 'Err'] },
+  { include: ['mylib/span.h'], symbol: ['Span', 'std::span'] },
+  { include: ['mylib/string_view.h'], symbol: ['StringView', 'std::string_view'] },
+  { include: ['mylib/expected.h'], symbol: ['Expected', 'std::expected'] },
+
+  # Private implementation details (should not be included in public headers)
+  { include: ['mylib/detail/compiler.h'], private_only: true },
+  { include: ['mylib/detail/platform.h'], private_only: true },
+  { include: ['mylib/detail/internals.h'], private_only: true },
+]

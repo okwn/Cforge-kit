@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg/master/scripts/vcpkg.schema.json",
+  "name": "myapp",
+  "version": "1.0.0",
+  "dependencies": [
+    {
+      "name": "nlohmann-json",
+      "version": "3.10.5"
+    },
+    {
+      "name": "spdlog",
+      "version": "1.12.0"
+    },
+    {
+      "name": "catch2",
+      "version": "3.4.0"
+    }
+  ],
+  "features": {
+    "testing": {
+      "description": "Build test programs",
+      "dependencies": [
+        "catch2"
+      ]
+    }
+  },
+  "default-features": ["testing"],
+  "description": "A C++20 project using CMake and vcpkg",
+  "maintainers": ["Your Name <you@example.com>"]
+}

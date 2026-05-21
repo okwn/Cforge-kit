@@ -1,0 +1,145 @@
+# Clang-Tidy Configuration for Modern C++ (C++17/20)
+# MVP Default for C++ projects
+
+Checks: >
+  - *,
+  - clang-diagnostic-*,
+  - cppcoreguidelines-*,
+  - modernize-*,
+  - performance-*,
+  - bugprone-*,
+  - readability-*,
+  - -cppcoreguidelines-avoid-magic-numbers,
+  - -cppcoreguidelines-pro-type-reinterpret-cast,
+  - -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  - -cppcoreguidelines-macro-usage,
+  - -cppcoreguidelines-special-member-functions,
+  - -cppcoreguidelines-avoid-const-or-ref-data-members,
+  - -readability-magic-numbers,
+  - -readability-identifier-length,
+  - -readability-magic-numbers,
+  - -bugprone-easily-swappable-parameters,
+  - -bugprone-implicit-widening-of-multiplication-result,
+  - -modernize-use-trailing-return-type,
+  - -modernize-use-transparent-functors,
+  - -modernize-return-braced-init-list,
+  - -modernize-avoid-c-arrays,
+  - -readability-else-after-return,
+  - -readability-qualified-auto,
+  - -cppcoreguidelines-c-copy-constructors
+
+WarningsAsErrors: >
+  clang-diagnostic-*,
+  cppcoreguidelines-*,
+  modernize-*,
+  performance-*,
+  bugprone-*,
+  readability-*
+
+HeaderFilterRegex: '.*\\.(h|hpp)$'
+
+CheckOptions:
+  # Smart pointer usage
+  - key: modernize-use-nullptr.WarnOnMissingFromUninitialized
+    value: 'true'
+
+  # Use auto where appropriate
+  - key: modernize-use-auto.MinLength
+    value: '3'
+
+  # Range-based for loops
+  - key: modernize-use-range-for.LoopLimit
+    value: '10'
+
+  # Performance: avoid unnecessary copies
+  - key: performance-move-const-arg.CheckRule
+    value: 'true'
+  - key: performance-noexcept-move-constructor.WarnOnUnfeasible
+    value: 'true'
+
+  # Constexpr where possible
+  - key: modernize-use-default-member-init.UseAssignment
+    value: 'true'
+
+  # Unique pointer
+  - key: modernize-use-unique-pointer.ReleaseFunction
+    value: 'release'
+
+  # Identifier naming
+  - key: readability-identifier-naming.ClassCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.StructCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.EnumCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.FunctionCase
+    value: 'snake_case'
+  - key: readability-identifier-naming.VariableCase
+    value: 'snake_case'
+  - key: readability-identifier-naming.ConstantCase
+    value: 'UPPER_SNAKE_CASE'
+  - key: readability-identifier-naming.MacroCase
+    value: 'UPPER_SNAKE_CASE'
+  - key: readability-identifier-naming.TypedefCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.TemplateParameterCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.TemplateArgumentCase
+    value: 'CamelCase'
+
+  # C++17 features
+  - key: modernize-use-std-optional.WarnOnMissing
+    value: 'true'
+  - key: modernize-use-std-variant.WarnOnMissing
+    value: 'false'
+
+  # Noexcept
+  - key: modernize-use-noexcept.ExceptionAll
+    value: 'true'
+  - key: modernize-use-trailing-return-type.IgnoreRegex
+    value: '^(operator|main)$'
+
+# Example good patterns:
+#
+# // GOOD: Smart pointers instead of raw
+# auto widget = std::make_unique<Widget>(args);
+# auto cache = std::make_shared<Cache>();
+#
+# // GOOD: nullptr instead of NULL
+# Widget* ptr = nullptr;
+#
+# // GOOD: Range-based for
+# for (const auto& item : items) {
+#     process(item);
+# }
+#
+# // GOOD: std::optional for optional values
+# std::optional<size_t> findIndex(const std::string& s) {
+#     auto it = std::find(items.begin(), items.end(), s);
+#     if (it != items.end()) {
+#         return std::distance(items.begin(), it);
+#     }
+#     return std::nullopt;
+# }
+#
+# // GOOD: noexcept on non-throwing functions
+# size_t size() const noexcept { return data_.size(); }
+
+# Example bad patterns (detected by this config):
+#
+# // BAD: Raw new/delete
+# Widget* w = new Widget(args);
+# delete w;
+#
+# // BAD: NULL instead of nullptr
+# Foo* ptr = NULL;
+#
+# // BAD: C-style iteration
+# for (auto it = vec.begin(); it != vec.end(); ++it) { ... }
+#
+# // BAD: Non-const reference for output parameter
+# void getWidget(Widget& out) { out = createWidget(); }
+# // Should be: Widget getWidget();
+#
+# // BAD: Non-noexcept on non-throwing function
+# void process() { /* no throw */ }

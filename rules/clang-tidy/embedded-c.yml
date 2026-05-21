@@ -1,0 +1,133 @@
+# Clang-Tidy Configuration for Embedded C
+# Optimized for resource-constrained embedded/firmware projects
+
+Checks: >
+  - *,
+  - clang-diagnostic-*,
+  - cppcoreguidelines-*,
+  - bugprone-*,
+  - cert-*,
+  - misc-*,
+  - readability-*,
+  - -cppcoreguidelines-avoid-magic-numbers,
+  - -cppcoreguidelines-pro-type-reinterpret-cast,
+  - -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  - -cppcoreguidelines-macro-usage,
+  - -cppcoreguidelines-special-member-functions,
+  - -readability-magic-numbers,
+  - -readability-identifier-length,
+  - -bugprone-easily-swappable-parameters,
+  - -bugprone-implicit-widening-of-multiplication-result,
+  - -misc-no-recursion,
+  - -cert-err33-c,
+  - -cert-flp30-c,
+  - -cert-msc50-cpp,
+  - -cppcoreguidelines-avoid-goto
+
+WarningsAsErrors: >
+  clang-diagnostic-*,
+  cppcoreguidelines-*,
+  bugprone-*,
+  cert-*,
+  misc-*,
+  readability-*
+
+HeaderFilterRegex: '.*\\.(h|hpp|c)$'
+
+CheckOptions:
+  # Embedded: Stack usage
+  - key: bugprone-stack-usage.SizeThreshold
+    value: '512'
+
+  # Embedded: No dynamic allocation
+  - key: cppcoreguidelines-no-malloc.WarnOn
+    value: 'true'
+  - key: cppcoreguidelines-no-malloc.IncludeStyle
+    value: 'llvm'
+
+  # Embedded: Assert style
+  - key: misc-assert.WarnOn
+    value: 'true'
+
+  # Embedded: No recursion (stack limited)
+  - key: misc-no-recursion.AllowRecursion
+    value: 'false'
+
+  # Identifier naming
+  - key: readability-identifier-naming.ClassCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.StructCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.EnumCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.FunctionCase
+    value: 'snake_case'
+  - key: readability-identifier-naming.VariableCase
+    value: 'snake_case'
+  - key: readability-identifier-naming.ConstantCase
+    value: 'UPPER_SNAKE_CASE'
+  - key: readability-identifier-naming.MacroCase
+    value: 'UPPER_SNAKE_CASE'
+  - key: readability-identifier-naming.TypedefCase
+    value: 'CamelCase'
+
+  # Bounds checking
+  - key: cppcoreguidelines-pro-bounds-pointer-arithmetic.WarnOnLinearIterator
+    value: 'true'
+
+  # Volatile for hardware registers
+  - key: cppcoreguidelines-pro-type-const-cast.WarnOn
+    value: 'true'
+
+  # CERT C: Integer arithmetic
+  - key: cert-int16-c.WarnOn
+    value: 'true'
+  - key: cert-int32-c.WarnOn
+    value: 'true'
+  - key: cert-int09-cpp.WarnOn
+    value: 'true'
+
+  # Bugprone: Integer division
+  - key: bugprone-integer-division.CheckWarnsOnAll
+    value: 'true'
+
+  # Bugprone: Non-zero initializations
+  - key: bugprone-not-null-terminated-result.WarnOnMissing TerminationString
+    value: '\\0'
+
+# Example good patterns:
+#
+# // GOOD: Volatile for hardware registers
+# volatile uint32_t* const REG = (volatile uint32_t*)0x40021000;
+# *REG = value; // Direct hardware write
+#
+# // GOOD: Static_assert for compile-time checks
+# static_assert(sizeof(int) >= 4, "Requires 32-bit int");
+# static_assert(sizeof(void*) >= 4, "Requires 32-bit pointers");
+#
+# // GOOD: Constexpr for compile-time calculations
+# constexpr uint32_t CPU_FREQ_HZ = 168'000'000;
+# constexpr uint32_t SYSTICK_RELOAD = (CPU_FREQ_HZ / 8) - 1;
+#
+# // GOOD: Const for truly constant data
+# static const uint8_t CRC_TABLE[256] = { ... };
+#
+# // GOOD: No dynamic allocation
+# static uint8_t buffer[BUFFER_SIZE]; // Static allocation
+
+# Example bad patterns (detected by this config):
+#
+# // BAD: malloc in embedded (no dynamic allocation)
+# uint8_t* data = malloc(size); // Violates embedded constraints
+#
+# // BAD: Recursion (stack limited)
+# uint32_t factorial(uint32_t n) {
+#     if (n <= 1) return 1;
+#     return n * factorial(n - 1); // Stack overflow risk!
+# }
+#
+# // BAD: Unchecked integer division
+# uint32_t avg = sum / count; // Division by zero if count == 0
+#
+# // BAD: Non-const global state
+# uint32_t g_counter; // Should be static or wrapped

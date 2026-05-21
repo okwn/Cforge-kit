@@ -1,0 +1,111 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "debug",
+      "binaryDir": "${sourceDir}/build/debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "ENABLE_ASAN": "OFF",
+        "ENABLE_UBSAN": "OFF"
+      },
+      "displayName": "Debug",
+      "description": "Debug build with symbols and no optimizations"
+    },
+    {
+      "name": "release",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON",
+        "ENABLE_ASAN": "OFF",
+        "ENABLE_UBSAN": "OFF"
+      },
+      "displayName": "Release",
+      "description": "Release build with LTO enabled"
+    },
+    {
+      "name": "asan",
+      "binaryDir": "${sourceDir}/build/asan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "ENABLE_ASAN": "ON",
+        "ENABLE_UBSAN": "OFF"
+      },
+      "displayName": "AddressSanitizer",
+      "description": "Debug build with AddressSanitizer enabled"
+    },
+    {
+      "name": "clang-tidy",
+      "binaryDir": "${sourceDir}/build/clang-tidy",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_CXX_CLANG_TIDY": "clang-tidy;--header-filter=${sourceDir}/src/*",
+        "ENABLE_ASAN": "OFF",
+        "ENABLE_UBSAN": "OFF"
+      },
+      "displayName": "Clang-Tidy",
+      "description": "Debug build with clang-tidy static analysis"
+    },
+    {
+      "name": "vcpkg",
+      "hidden": true,
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x64-linux",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake"
+      },
+      "displayName": "vcpkg",
+      "description": "vcpkg toolchain integration"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "inherits": ["vcpkg"]
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "inherits": ["vcpkg"]
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "inherits": ["vcpkg"]
+    },
+    {
+      "name": "clang-tidy",
+      "configurePreset": "clang-tidy",
+      "inherits": ["vcpkg"]
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "inherits": ["vcpkg"],
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "inherits": ["vcpkg"],
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "inherits": ["vcpkg"],
+      "output": { "outputOnFailure": true },
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1"
+      }
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+# Clang-Tidy Configuration for Library API Stability
+# Focused on stable ABI, API documentation, and compatibility
+
+Checks: >
+  - *,
+  - clang-diagnostic-*,
+  - cppcoreguidelines-*,
+  - modernize-*,
+  - performance-*,
+  - bugprone-*,
+  - readability-*,
+  - -cppcoreguidelines-avoid-magic-numbers,
+  - -cppcoreguidelines-pro-type-reinterpret-cast,
+  - -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  - -cppcoreguidelines-macro-usage,
+  - -cppcoreguidelines-special-member-functions,
+  - -cppcoreguidelines-avoid-const-or-ref-data-members,
+  - -cppcoreguidelines-c-copy-constructors,
+  - -readability-magic-numbers,
+  - -readability-identifier-length,
+  - -bugprone-easily-swappable-parameters,
+  - -bugprone-implicit-widening-of-multiplication-result,
+  - -modernize-use-trailing-return-type,
+  - -modernize-return-braced-init-list,
+  - -modernize-avoid-c-arrays,
+  - -readability-else-after-return,
+  - -readability-qualified-auto
+
+WarningsAsErrors: >
+  clang-diagnostic-*,
+  cppcoreguidelines-*,
+  modernize-*,
+  performance-*,
+  bugprone-*,
+  readability-*,
+  misc-*
+
+HeaderFilterRegex: '.*\\.(h|hpp)$'
+
+CheckOptions:
+  # ABI stability: Explicit copy/move
+  - key: cppcoreguidelines-copy-constructor-polymorphic.WarnOn基石
+    value: 'true'
+  - key: cppcoreguidelines-c-copy-constructors.WarnOnAll
+    value: 'true'
+
+  # Virtual destructors (ABI)
+  - key: cppcoreguidelines-pro-type-member-init.WarnOnBaseClass
+    value: 'true'
+  - key: cppcoreguidelines-special-member-functions.AllowMissingMoveConstructors
+    value: 'false'
+
+  # API: Deprecation
+  - key: clang-diagnostic-deprecated-declarations.WarnOn
+    value: 'true'
+
+  # Noexcept (ABI stability)
+  - key: modernize-use-noexcept.ExceptionAll
+    value: 'true'
+  - key: modernize-use-noexcept.WarnOnMissing
+    value: 'true'
+
+  # Performance
+  - key: performance-move-const-arg.CheckRule
+    value: 'true'
+  - key: performance-for-range-copy.WarnOnUnnecessaryCopy
+    value: 'true'
+  - key: performance-unnecessary-value-param.AllowedTypes
+    value: '.*'
+
+  # Inline
+  - key: performance-trivially-destructible.WarnOnNonTrivialDestructor
+    value: 'true'
+
+  # Identifier naming
+  - key: readability-identifier-naming.ClassCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.StructCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.EnumCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.FunctionCase
+    value: 'snake_case'
+  - key: readability-identifier-naming.VariableCase
+    value: 'snake_case'
+  - key: readability-identifier-naming.ConstantCase
+    value: 'UPPER_SNAKE_CASE'
+  - key: readability-identifier-naming.MacroCase
+    value: 'UPPER_SNAKE_CASE'
+  - key: readability-identifier-naming.TypedefCase
+    value: 'CamelCase'
+
+  # Constexpr (ABI stability)
+  - key: modernize-use-default-member-init.UseAssignment
+    value: 'true'
+  - key: modernize-use-default-member-init.IgnoreMacros
+    value: 'true'
+
+# Example good patterns:
+#
+# // GOOD: Virtual destructor in base class
+# class IWidget {
+# public:
+#     virtual ~IWidget() = default;
+#     virtual void operation() = 0;
+# };
+#
+# // GOOD: Noexcept on move operations
+# class Widget {
+# public:
+#     Widget(Widget&&) noexcept = default;
+#     Widget& operator=(Widget&&) noexcept = default;
+# };
+#
+# // GOOD: Explicit copy control
+# class Handle {
+# public:
+#     Handle(const Handle&) = delete;
+#     Handle& operator=(const Handle&) = delete;
+#     Handle(Handle&&) noexcept = default;
+#     Handle& operator=(Handle&&) noexcept = default;
+# };
+#
+# // GOOD: Deprecation with message
+# [[deprecated("Use createWidget() instead")]]
+# Widget* makeWidget(); // Old API
+#
+# // GOOD: Constexpr for compile-time API
+# constexpr size_t version() { return 1 << 8 | 0; }
+
+# Example bad patterns (detected by this config):
+#
+# // BAD: Missing virtual destructor
+# class Base {
+# public:
+#     virtual void operation() = 0;
+# }; // No virtual destructor - unsafe deletion
+#
+# // BAD: Non-noexcept move operations
+# class Widget {
+# public:
+#     Widget(Widget&& other); // Should be noexcept
+# };
+#
+# // BAD: Non-const operator[] in const class
+# class Buffer {
+# public:
+#     char& operator[](size_t i); // Mismatch with const version
+#     const char& operator[](size_t i) const;
+# };

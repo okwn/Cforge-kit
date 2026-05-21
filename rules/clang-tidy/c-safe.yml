@@ -1,0 +1,124 @@
+# Clang-Tidy Configuration for Safe C Code
+# MVP Default for C projects
+
+Checks: >
+  - *,
+  - clang-diagnostic-*,
+  - cppcoreguidelines-*,
+  - bugprone-*,
+  - cert-*,
+  - misc-*,
+  - performance-*,
+  - readability-*,
+  - -cppcoreguidelines-avoid-magic-numbers,
+  - -cppcoreguidelines-pro-type-reinterpret-cast,
+  - -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  - -cppcoreguidelines-macro-usage,
+  - -readability-magic-numbers,
+  - -bugprone-easily-swappable-parameters,
+  - -bugprone-implicit-widening-of-multiplication-result
+
+WarningsAsErrors: >
+  clang-diagnostic-*,
+  cppcoreguidelines-*,
+  bugprone-*,
+  cert-*,
+  misc-*,
+  performance-*
+
+HeaderFilterRegex: '.*\\.(h|hpp|c)$'
+
+CheckOptions:
+  # CERT C bounds checking
+  - key: cppcoreguidelines-pro-bounds-pointer-arithmetic.WarnOnLinearIterator
+    value: 'true'
+
+  # Null pointer checks
+  - key: cppcoreguidelines-pro-type-const-cast.CheckTriviallyCopyable
+    value: 'true'
+
+  # Integer overflow checks
+  - key: cert-int16-c.WarnOn
+    value: 'true'
+  - key: cert-int32-c.WarnOn
+    value: 'true'
+
+  # Signal safety
+  - key: cert-msc50-cpp.WarnOn
+    value: 'true'
+
+  # Avoid VLA (CERT C)
+  - key: cert-str34-c.Diagnostic
+    value: 'true'
+
+  # Bugprone: assertion at compile time where possible
+  - key: bugprone-too-small-loop-variable.LoopLimit
+    value: '1024'
+
+  # Performance: trivial copies
+  - key: performance-move-const-arg.CheckRule
+    value: 'true'
+
+  # Readability: identifier naming
+  - key: readability-identifier-naming.ClassCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.StructCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.EnumCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.FunctionCase
+    value: 'snake_case'
+  - key: readability-identifier-naming.VariableCase
+    value: 'snake_case'
+  - key: readability-identifier-naming.ConstantCase
+    value: 'UPPER_SNAKE_CASE'
+  - key: readability-identifier-naming.MacroCase
+    value: 'UPPER_SNAKE_CASE'
+  - key: readability-identifier-naming.TypedefCase
+    value: 'CamelCase'
+
+# Example good patterns:
+#
+# // GOOD: Bounds-checked string copy
+# size_t safe_copy(char* dest, size_t dest_size, const char* src) {
+#     if (dest_size == 0) return 0;
+#     size_t src_len = strlen(src);
+#     size_t copy_len = (src_len < dest_size - 1) ? src_len : dest_size - 1;
+#     memcpy(dest, src, copy_len);
+#     dest[copy_len] = '\0';
+#     return copy_len;
+# }
+#
+# // GOOD: Integer overflow checking
+# bool ckd_add(size_t* result, size_t a, size_t b) {
+#     if (__builtin_add_overflow(a, b, result)) {
+#         return false; // Overflow occurred
+#     }
+#     return true;
+# }
+#
+# // GOOD: Null check before use
+# int process_data(const uint8_t* data, size_t size) {
+#     if (data == NULL) {
+#         return -1;
+#     }
+#     // ... process ...
+#     return 0;
+# }
+
+# Example bad patterns (detected by this config):
+#
+# // BAD: Unbounded strcpy - buffer overflow risk
+# void unsafe_copy(char* dest, const char* src) {
+#     strcpy(dest, src); // No bounds checking
+# }
+#
+# // BAD: Missing null check
+# int process_without_nullcheck(uint8_t* data) {
+#     return strlen((char*)data); // Crash if data is NULL
+# }
+#
+# // BAD: Integer overflow in size calculation
+# size_t unsafe_calc_size(size_t count, size_t item_size) {
+#     return count * item_size; // May overflow
+# }

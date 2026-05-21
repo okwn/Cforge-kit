@@ -1,0 +1,163 @@
+# Clang-Tidy Configuration for Strict C++ (Production)
+# Production strict profile - maximum safety and quality
+
+Checks: >
+  - *,
+  - clang-diagnostic-*,
+  - cppcoreguidelines-*,
+  - modernize-*,
+  - performance-*,
+  - bugprone-*,
+  - readability-*,
+  - cert-cpp-*,
+  - misc-*,
+  - -cppcoreguidelines-avoid-magic-numbers,
+  - -cppcoreguidelines-pro-type-reinterpret-cast,
+  - -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  - -cppcoreguidelines-macro-usage,
+  - -cppcoreguidelines-special-member-functions,
+  - -cppcoreguidelines-avoid-const-or-ref-data-members,
+  - -cppcoreguidelines-c-copy-constructors,
+  - -readability-magic-numbers,
+  - -readability-identifier-length,
+  - -bugprone-easily-swappable-parameters,
+  - -bugprone-implicit-widening-of-multiplication-result,
+  - -modernize-use-trailing-return-type,
+  - -modernize-return-braced-init-list,
+  - -modernize-avoid-c-arrays,
+  - -readability-else-after-return,
+  - -readability-qualified-auto,
+  - -cppcoreguidelines-no-suspend-with-no-std-move
+
+WarningsAsErrors: >
+  clang-diagnostic-*,
+  cppcoreguidelines-*,
+  modernize-*,
+  performance-*,
+  bugprone-*,
+  readability-*,
+  cert-cpp-*,
+  misc-*
+
+HeaderFilterRegex: '.*\\.(h|hpp)$'
+
+CheckOptions:
+  # Strict mode: enable all strict checks
+  - key: cppcoreguidelines-special-member-functions.AllowMissingMoveConstructors
+    value: 'false'
+  - key: cppcoreguidelines-special-member-functions.AllowMissingMoveOperations
+    value: 'false'
+  - key: cppcoreguidelines-special-member-functions.AllowCPlus20MoveOperations
+    value: 'false'
+
+  # Smart pointer
+  - key: modernize-use-nullptr.WarnOnMissingFromUninitialized
+    value: 'true'
+  - key: modernize-use-unique-pointer.ReleaseFunction
+    value: 'release'
+
+  # Performance
+  - key: performance-move-const-arg.CheckRule
+    value: 'true'
+  - key: performance-noexcept-move-constructor.WarnOnUnfeasible
+    value: 'true'
+  - key: performance-enum-size.WarnOnLargeSize
+    value: 'true'
+  - key: performance-inefficient-vector-operation.WarnOn
+    value: 'true'
+
+  # Concurrency safety
+  - key: cppcoreguidelines-pro-type-const-cast.CheckTriviallyCopyable
+    value: 'true'
+  - key: cppcoreguidelines-pro-type-reinterpret-cast.AllowReinterpretCast
+    value: 'false'
+
+  # Identifier naming (strict)
+  - key: readability-identifier-naming.ClassCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.StructCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.EnumCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.FunctionCase
+    value: 'snake_case'
+  - key: readability-identifier-naming.VariableCase
+    value: 'snake_case'
+  - key: readability-identifier-naming.ConstantCase
+    value: 'UPPER_SNAKE_CASE'
+  - key: readability-identifier-naming.MacroCase
+    value: 'UPPER_SNAKE_CASE'
+  - key: readability-identifier-naming.TypedefCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.TemplateParameterCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.PrivateMemberPrefix
+    value: '_'
+  - key: readability-identifier-naming.ProtectedMemberPrefix
+    value: '_'
+
+  # CERT C++
+  - key: cert-dcl16-c.WarnOnImplicit
+    value: 'true'
+  - key: cert-msc50-cpp.WarnOn
+    value: 'true'
+  - key: cert-env33-c.WarnOn
+    value: 'true'
+
+  # Explicit constructors
+  - key: google-explicit-constructor.Warn
+    value: 'true'
+
+  # Noexcept
+  - key: modernize-use-noexcept.ExceptionAll
+    value: 'true'
+
+  # C++20 features (optional)
+  - key: modernize-use-std-optional.WarnOnMissing
+    value: 'true'
+  - key: modernize-use-std-variant.WarnOnMissing
+    value: 'false'
+
+# Example good patterns:
+#
+# // GOOD: Explicit constructors prevent implicit conversion
+# class Widget {
+# public:
+#     explicit Widget(int priority);
+#     Widget(const Widget&) = default;
+#     Widget(Widget&&) noexcept = default;
+# };
+#
+# // GOOD: Strong enum (C++20)
+# enum class ErrorCode : uint8_t { Success, Failure };
+#
+# // GOOD: noexcept move operations
+# struct MoveOnly {
+#     MoveOnly(MoveOnly&&) noexcept = default;
+#     MoveOnly& operator=(MoveOnly&&) noexcept = default;
+# };
+#
+# // GOOD: Constexpr
+# constexpr size_t kilobytes(size_t n) { return n * 1024; }
+
+# Example bad patterns (detected by this config):
+#
+# // BAD: Non-explicit single-argument constructor
+# class Widget {
+# public:
+#     Widget(int priority); // Should be explicit
+# };
+# void f(Widget w);
+# f(42); // Implicit conversion!
+#
+# // BAD: Missing noexcept on move operations
+# struct MoveOnly {
+#     MoveOnly(MoveOnly&&);
+# };
+#
+# // BAD: Non-const operator[]
+# class Buffer {
+# public:
+#     char& operator[](size_t i); // Should be const for const objects
+#     const char& operator[](size_t i) const;
+# };

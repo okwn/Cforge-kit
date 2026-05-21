@@ -1,0 +1,44 @@
+# Build artifacts
+build/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+*.pcm        # Precompiled module files
+*.ifc        # Module interface file (MSVC)
+*.ifc.d*     # Module dependency files
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+CMakeInstall.txt
+Makefile
+*.cmake
+!cmake/**
+compile_commands.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Debug
+*.dSYM/
+*.pdb
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test output
+Testing/
+CTestTestfile.cmake
+compile_commands.json

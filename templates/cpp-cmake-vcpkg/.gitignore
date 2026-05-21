@@ -1,0 +1,45 @@
+# Build artifacts
+build/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+CMakeInstall.txt
+Makefile
+*.cmake
+!cmake/**
+compile_commands.json
+
+# vcpkg
+vcpkg_installed/
+vcpkg/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Debug
+*.dSYM/
+*.pdb
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test output
+Testing/
+CTestTestfile.cmake
+compile_commands.json

@@ -1,0 +1,166 @@
+{
+  "version": 8,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "debug",
+      "displayName": "Debug",
+      "description": "Debug build with symbols and sanitizers disabled",
+      "binaryDir": "${sourceDir}/build/debug",
+      "inherits": ["env"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER_LAUNCHER": "ccache",
+        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "description": "Release build with optimizations",
+      "binaryDir": "${sourceDir}/build/release",
+      "inherits": ["env"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON",
+        "CMAKE_C_COMPILER_LAUNCHER": "ccache",
+        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache"
+      }
+    },
+    {
+      "name": "asan",
+      "displayName": "Address Sanitizer",
+      "description": "Debug build with AddressSanitizer",
+      "binaryDir": "${sourceDir}/build/asan",
+      "inherits": ["debug"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_ASAN": "ON"
+      },
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1"
+      }
+    },
+    {
+      "name": "ubsan",
+      "displayName": "Undefined Behavior Sanitizer",
+      "description": "Debug build with UndefinedBehaviorSanitizer",
+      "binaryDir": "${sourceDir}/build/ubsan",
+      "inherits": ["debug"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_UBSAN": "ON"
+      },
+      "environment": {
+        "UBSAN_OPTIONS": "print_stacktrace=1"
+      }
+    },
+    {
+      "name": "tsan",
+      "displayName": "Thread Sanitizer",
+      "description": "Debug build with ThreadSanitizer",
+      "binaryDir": "${sourceDir}/build/tsan",
+      "inherits": ["debug"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ENABLE_TSAN": "ON"
+      }
+    },
+    {
+      "name": "clang-tidy",
+      "displayName": "Clang-Tidy",
+      "description": "Debug build with clang-tidy static analysis",
+      "binaryDir": "${sourceDir}/build/clang-tidy",
+      "inherits": ["debug"],
+      "cacheVariables": {
+        "CMAKE_CXX_CLANG_TIDY": "clang-tidy;--format-style=google;--checks=-*,performance*,readability*,modernize*,bugprone*"
+      }
+    },
+    {
+      "name": "env",
+      "hidden": true,
+      "environment": {
+        "CC": "gcc",
+        "CXX": "g++",
+        "LANG": "en_US.UTF-8",
+        "LC_ALL": "en_US.UTF-8"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_STANDARD": "20",
+        "CMAKE_CXX_STANDARD_REQUIRED": "ON",
+        "CMAKE_POSITION_INDEPENDENT_CODE": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "description": "Debug build"
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "description": "Release build"
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "description": "AddressSanitizer build"
+    },
+    {
+      "name": "ubsan",
+      "configurePreset": "ubsan",
+      "description": "UndefinedBehaviorSanitizer build"
+    },
+    {
+      "name": "tsan",
+      "configurePreset": "tsan",
+      "description": "ThreadSanitizer build"
+    },
+    {
+      "name": "clang-tidy",
+      "configurePreset": "clang-tidy",
+      "description": "Clang-tidy build"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "inherit": ["test-env"],
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "release",
+      "configurePreset": "release",
+      "inherit": ["test-env"],
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "inherit": ["test-env"],
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "test-env",
+      "hidden": true,
+      "environment": {
+        "GTEST_COLOR": "1",
+        "CTEST_OUTPUT_ON_FAILURE": "1"
+      }
+    }
+  ]
+}
